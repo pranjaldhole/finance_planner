@@ -7,6 +7,7 @@ Repository containing calculators for financial planning
 ### 1. Standard Loan Calculator
 - Calculate loan payments, interest, and amortization schedules
 - Supports extra payments and fixed interest periods
+- Lets you choose the starting month (1–24) for annual extra payments (default: month 21)
 - Location: `docs/loan-calculator.html`
 
 ### 2. Loan Disbursement Calculator

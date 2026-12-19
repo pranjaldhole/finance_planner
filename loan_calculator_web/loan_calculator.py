@@ -64,6 +64,9 @@ def save_to_pdf(loan_details, plot_path):
         f'Total Interest: {format_currency(loan_details["total_interest"], for_pdf=True)}',
         f'Annual Extra Payment: {format_currency(loan_details.get("annual_extra_payment", 0), for_pdf=True)}'
     ]
+    if loan_details.get('annual_extra_payment', 0) > 0:
+        details.append(
+            f'First Annual Extra Payment: Month {loan_details.get("extra_payment_start_month", 21)}')
 
     # Calculate total extra payments
     total_extra_payments = sum(payment['extra_payment']
@@ -412,7 +415,10 @@ def calculate_loan_term(loan_amount, annual_interest_rate, monthly_payment):
     return num_payments / 12
 
 
-def calculate_loan_payments(loan_amount, annual_interest_rate, monthly_payment, fixed_interest_period_years=None, include_extra_payment=False):
+def calculate_loan_payments(
+        loan_amount, annual_interest_rate, monthly_payment,
+        fixed_interest_period_years=None, include_extra_payment=False,
+        extra_payment_start_month=12):
     """
     Calculate loan payments and amortization schedule.
 
@@ -422,6 +428,7 @@ def calculate_loan_payments(loan_amount, annual_interest_rate, monthly_payment, 
         loan_term_years (int): Length of the loan in years
         fixed_interest_period_years (int, optional): Length of fixed interest period in years
         include_extra_payment (bool): Whether to include annual extra payment of 5% of loan amount
+        extra_payment_start_month (int): Month of the first annual extra payment (1-24)
 
     Returns:
         dict: Dictionary containing:
@@ -431,6 +438,10 @@ def calculate_loan_payments(loan_amount, annual_interest_rate, monthly_payment, 
             - fixed_period_remaining: Remaining loan amount after fixed interest period
             - amortization_schedule: List of dictionaries with monthly payment details
     """
+    if (not isinstance(extra_payment_start_month, int) or
+            not 1 <= extra_payment_start_month <= 24):
+        raise ValueError("Extra payment start month must be between 1 and 24")
+
     # Convert annual interest rate to monthly rate (decimal)
     monthly_rate = (annual_interest_rate / 100) / 12
 
@@ -463,9 +474,11 @@ def calculate_loan_payments(loan_amount, annual_interest_rate, monthly_payment, 
         principal_payment = min(
             monthly_payment - interest_payment, remaining_balance)
 
-        # Add extra payment if it's December (month % 12 == 0) and there's remaining balance
+        # Add the extra payment in the selected month and every 12 months after
         extra_payment = 0
-        if include_extra_payment and month % 12 == 0 and remaining_balance > 0:
+        if (include_extra_payment and month >= extra_payment_start_month and
+                (month - extra_payment_start_month) % 12 == 0 and
+                remaining_balance > 0):
             extra_payment = min(annual_extra_payment,
                                 remaining_balance - principal_payment)
             principal_payment += extra_payment
@@ -501,6 +514,7 @@ def calculate_loan_payments(loan_amount, annual_interest_rate, monthly_payment, 
         'total_interest': total_interest,
         'fixed_period_interest': fixed_period_interest,
         'annual_extra_payment': annual_extra_payment if include_extra_payment else 0,
+        'extra_payment_start_month': extra_payment_start_month,
         'amortization_schedule': amortization_schedule
     }
 

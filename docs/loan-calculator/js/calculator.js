@@ -7,7 +7,7 @@ function calculateLoanTerm(loanAmount, annualInterestRate, monthlyPayment) {
     return Math.ceil(term / 12);
 }
 
-function calculateLoanPayments(loanAmount, annualInterestRate, monthlyPayment, extra_payment_percentage, fixedPeriodYears = null, includeExtraPayment = false) {
+function calculateLoanPayments(loanAmount, annualInterestRate, monthlyPayment, extra_payment_percentage, fixedPeriodYears = null, includeExtraPayment = false, extraPaymentStartMonth = 21) {
     const monthlyRate = annualInterestRate / 12 / 100;
     let balance = loanAmount;
     let month = 1;
@@ -30,8 +30,9 @@ function calculateLoanPayments(loanAmount, annualInterestRate, monthlyPayment, e
         let principalPayment = monthlyPayment - interestPayment;
         let extraPayment = 0;
 
-        // Add extra payment in December if enabled
-        if (includeExtraPayment && month % 12 === 0 && balance > 0) {
+        // Add the extra payment in the selected month and every 12 months after
+        if (includeExtraPayment && month >= extraPaymentStartMonth &&
+            (month - extraPaymentStartMonth) % 12 === 0 && balance > 0) {
             // Only pay up to remaining balance
             extraPayment = Math.min(annualExtraPayment, balance - principalPayment);
             principalPayment += extraPayment;
@@ -73,6 +74,7 @@ function calculateLoanPayments(loanAmount, annualInterestRate, monthlyPayment, e
         total_payment: totalPayment,
         total_interest: totalInterest,
         annual_extra_payment: annualExtraPayment,
+        extra_payment_start_month: extraPaymentStartMonth,
         fixed_period_years: fixedPeriodYears,
         fixed_period_remaining: fixedPeriodMonths ? fixedPeriodRemaining : 0,
         fixed_period_interest: fixedPeriodMonths ? fixedPeriodInterest : 0
@@ -105,6 +107,7 @@ function updateResults(loanDetails) {
         <li class="list-group-item">Total Payment: ${formatCurrency(loanDetails.total_payment)}</li>
         <li class="list-group-item">Total Interest: ${formatCurrency(loanDetails.total_interest)}</li>
         ${loanDetails.annual_extra_payment > 0 ? `<li class="list-group-item">Annual Extra Payment: ${formatCurrency(loanDetails.annual_extra_payment)}</li>` : ''}
+        ${loanDetails.annual_extra_payment > 0 ? `<li class="list-group-item">First Annual Extra Payment: Month ${loanDetails.extra_payment_start_month}</li>` : ''}
         ${loanDetails.fixed_period_years ? `<li class="list-group-item">Remaining After Fixed Period: ${formatCurrency(loanDetails.fixed_period_remaining+loanDetails.annual_extra_payment)}</li>` : ''}
         ${loanDetails.fixed_period_interest ? `<li class="list-group-item">Interest Paid During Fixed Period: ${formatCurrency(loanDetails.fixed_period_interest)}</li>` : ''}
     `;
@@ -280,6 +283,7 @@ function calculateLoan(event) {
     const includeExtra = document.getElementById('include_extra').checked;
     const fixedPeriod = document.getElementById('fixed_period').value;
     const fixedPeriodYears = fixedPeriod ? parseInt(fixedPeriod) : null;
+    const extraPaymentStartMonth = parseInt(document.getElementById('extra_payment_start_month').value, 10) || 12;
     // if includeExtra is checked, take extra payment percentage from the specified value
     const extra_payment_percentage = includeExtra ? (parseFloat(document.getElementById('extra_payment_percentage').value) / 100) : 0;
 
@@ -310,7 +314,8 @@ function calculateLoan(event) {
             monthlyPayment,
             extra_payment_percentage,
             fixedPeriodYears,
-            includeExtra
+            includeExtra,
+            extraPaymentStartMonth
         );
 
         loanDetails.original_term_months = loanTermYears * 12;
@@ -401,6 +406,7 @@ function generatePDF() {
 
     if (currentLoanDetails.annual_extra_payment > 0) {
         details.push(`Annual Extra Payment: ${formatCurrency(currentLoanDetails.annual_extra_payment)}`);
+        details.push(`First Annual Extra Payment: Month ${currentLoanDetails.extra_payment_start_month}`);
     }
     if (currentLoanDetails.fixed_period_years) {
         details.push(`Remaining After Fixed Period: ${formatCurrency(currentLoanDetails.fixed_period_remaining)}`);

@@ -54,6 +54,7 @@
                                 <li class="list-group-item">Total Interest: €{{ "{:,.2f}".format(loan_details.total_interest) }}</li>
                                 {% if loan_details.annual_extra_payment > 0 %}
                                 <li class="list-group-item">Annual Extra Payment: €{{ "{:,.2f}".format(loan_details.annual_extra_payment) }}</li>
+                                <li class="list-group-item">First Annual Extra Payment: Month {{ loan_details.extra_payment_start_month }}</li>
                                 {% endif %}
                                 {% if loan_details.fixed_period_remaining is defined %}
                                 <li class="list-group-item">Remaining After Fixed Period: €{{ "{:,.2f}".format(loan_details.fixed_period_remaining) }}</li>

@@ -45,6 +45,8 @@ def calculate():
         annual_interest_rate = float(request.form['annual_interest_rate'])
         monthly_payment = float(request.form['monthly_payment'])
         include_extra = request.form.get('include_extra') == 'true'
+        extra_payment_start_month = int(
+            request.form.get('extra_payment_start_month') or 21)
         fixed_period = request.form.get('fixed_period', '')
 
         fixed_period_years = int(
@@ -56,7 +58,8 @@ def calculate():
             annual_interest_rate,
             monthly_payment,
             fixed_period_years,
-            include_extra_payment=include_extra
+            include_extra_payment=include_extra,
+            extra_payment_start_month=extra_payment_start_month
         )
 
         # Store fixed period years in loan details

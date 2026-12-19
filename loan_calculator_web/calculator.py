@@ -21,13 +21,15 @@ class LoanCalculator:
         return calculate_loan_term(loan_amount, annual_interest_rate, monthly_payment)
 
     def calculate_loan_payments(self, loan_amount, annual_interest_rate, monthly_payment,
-                                fixed_interest_period_years=None, include_extra_payment=False):
+                                fixed_interest_period_years=None, include_extra_payment=False,
+                                extra_payment_start_month=21):
         return calculate_loan_payments(
             loan_amount,
             annual_interest_rate,
             monthly_payment,
             fixed_interest_period_years,
-            include_extra_payment=include_extra_payment
+            include_extra_payment=include_extra_payment,
+            extra_payment_start_month=extra_payment_start_month
         )
 
     def get_plot_data(self, loan_details):
